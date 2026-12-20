@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:"
+    />
+    <title>BundleRaft · 构建体积对比</title>
+    <!--css-->
+  </head>
+  <body>
+    <header>
+      <div class="wrap navbar">
+        <div class="name">
+          <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+            <rect width="40" height="40" rx="11" fill="#10473e" />
+            <path fill="#ccfa74" d="M8 11h17l-4 5H4zm7 7h20l-4 5H11zm-5 7h20l-4 5H6z" />
+          </svg>
+          BundleRaft <small>v0.1</small>
+        </div>
+        <nav>
+          <button class="quiet" id="reset">恢复示例</button>
+          <button id="export">
+            <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg>导出报告
+          </button>
+          <button class="primary" id="import">
+            <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></svg>导入构建
+          </button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="title">
+        <div>
+          <p id="source"></p>
+          <h1>构建体积对比</h1>
+        </div>
+        <label>入口范围<select id="entry" aria-label="入口范围"></select></label>
+      </section>
+      <div id="notice" role="status" hidden></div>
+      <section class="top">
+        <div class="card graph">
+          <svg class="texture" aria-hidden="true" viewBox="0 0 390 230" id="texture"></svg>
+          <div id="metrics"></div>
+          <div id="plot">
+            <div class="plotrow">
+              <span>基线 A</span>
+              <div id="barA" class="bar"></div>
+              <b id="totalA"></b>
+            </div>
+            <div class="plotrow">
+              <span>候选 B</span>
+              <div id="barB" class="bar"></div>
+              <b id="totalB"></b>
+            </div>
+          </div>
+          <div id="legend"></div>
+          <div id="hint">选择图例，按对应范围筛选下方明细。</div>
+        </div>
+        <div class="card budget">
+          <div class="bar-title">
+            <h2>体积预算</h2>
+            <span id="status" role="status"></span>
+          </div>
+          <div id="limits"></div>
+          <div class="footnote">上限单位为 B，留空关闭该项。等于上限时通过。</div>
+        </div>
+      </section>
+      <section class="lower">
+        <div class="card list">
+          <div class="tools">
+            <div class="tabs">
+              <button aria-pressed="true" id="modules">模块贡献</button
+              ><button aria-pressed="false" id="outputs">输出文件</button>
+            </div>
+            <input id="search" type="search" placeholder="搜索路径" aria-label="搜索路径" />
+          </div>
+          <div class="summary">
+            <span id="result"></span><button id="cancel" hidden>清除筛选 ×</button>
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>路径</th>
+                  <th>基线 A</th>
+                  <th>候选 B</th>
+                  <th><button id="sortDelta" title="按总变化绝对值排序">总变化 ↕</button></th>
+                  <th><button id="sortInitial" title="按静态变化绝对值排序">静态变化 ↕</button></th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <footer>
+            <span id="count"></span>
+            <div>
+              <button id="prev" aria-label="上一页">←</button
+              ><button id="next" aria-label="下一页">→</button>
+            </div>
+          </footer>
+        </div>
+        <aside class="card" id="detail"></aside>
+      </section>
+      <details class="card method">
+        <summary>统计口径与入口诊断</summary>
+        <p>
+          总量使用每个 output 的 bytes，含 CSS、资源和 source map。静态 JS 沿内部 import-statement
+          从选定入口出发，同一输出仅算一次。多个入口能静态到达的文件记为共享，动态部分只包含经
+          dynamic-import 可达且未被静态计入的 JS。
+        </p>
+        <p>
+          默认从有 entryPoint 且无内部动态导入指向的 JS
+          输出推断入口。选择具体源路径可将动态分包当作独立入口。若选择范围仅在一个版本中存在，静态预算标记为待核对。外部依赖、非
+          JS 导入和其他边类型不计入遍历。
+        </p>
+        <p>
+          输出按完整路径匹配，哈希变化时视为移除和新增。模块按 inputs 中的源路径汇总
+          bytesInOutput，未归因差额单列。所有体积使用构建原始字节，未计算压缩或实际网络请求。
+        </p>
+        <div id="diagnostics"></div>
+      </details>
+      <div class="signature">BUNDLERAFT　 /　 ESBUILD METAFILE　 ·　离线分析</div>
+    </main>
+    <dialog id="upload">
+      <div class="bar-title">
+        <h2>导入两份构建记录</h2>
+        <button class="quiet" id="close">关闭</button>
+      </div>
+      <p>
+        选择 esbuild 的 metafile JSON。每份最多 20 MB，路径和报告仅在本地处理。载入后可重新设置预算。
+      </p>
+      <label>基线 A<input type="file" accept=".json,application/json" id="left" /></label>
+      <label>候选 B<input type="file" accept=".json,application/json" id="right" /></label>
+      <p id="error" role="alert"></p>
+      <button class="primary" id="analyze">开始对比</button>
+    </dialog>
+    <!--app-->
+  </body>
+</html>

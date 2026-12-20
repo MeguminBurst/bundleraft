@@ -1,0 +1,293 @@
+{
+  "inputs": {
+    "src/trails.ts": {
+      "bytes": 6140,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/plan.ts": {
+      "bytes": 3302,
+      "imports": [
+        {
+          "path": "src/common.ts",
+          "kind": "import-statement",
+          "original": "./common"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/common.ts": {
+      "bytes": 421,
+      "imports": [
+        {
+          "path": "src/trails.ts",
+          "kind": "import-statement",
+          "original": "./trails"
+        },
+        {
+          "path": "src/plan.ts",
+          "kind": "dynamic-import",
+          "original": "./plan"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/theme.css": {
+      "bytes": 175,
+      "imports": []
+    },
+    "src/weather.ts": {
+      "bytes": 4192,
+      "imports": [
+        {
+          "path": "src/common.ts",
+          "kind": "import-statement",
+          "original": "./common"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/wildlife.ts": {
+      "bytes": 2770,
+      "imports": [
+        {
+          "path": "src/common.ts",
+          "kind": "import-statement",
+          "original": "./common"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/guide.ts": {
+      "bytes": 353,
+      "imports": [
+        {
+          "path": "src/common.ts",
+          "kind": "import-statement",
+          "original": "./common"
+        },
+        {
+          "path": "src/trails.ts",
+          "kind": "import-statement",
+          "original": "./trails"
+        },
+        {
+          "path": "src/theme.css",
+          "kind": "import-statement",
+          "original": "./theme.css"
+        },
+        {
+          "path": "src/weather.ts",
+          "kind": "import-statement",
+          "original": "./weather"
+        },
+        {
+          "path": "src/wildlife.ts",
+          "kind": "dynamic-import",
+          "original": "./wildlife"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/trips.ts": {
+      "bytes": 268,
+      "imports": [
+        {
+          "path": "src/common.ts",
+          "kind": "import-statement",
+          "original": "./common"
+        },
+        {
+          "path": "src/theme.css",
+          "kind": "import-statement",
+          "original": "./theme.css"
+        },
+        {
+          "path": "src/weather.ts",
+          "kind": "dynamic-import",
+          "original": "./weather"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "dist/guide.js": {
+      "imports": [
+        {
+          "path": "dist/parts/chunk-G55UNJE3.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "dist/parts/chunk-RTFC6U7S.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "dist/parts/chunk-YYESNQOX.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "dist/parts/wildlife-MVA673J5.js",
+          "kind": "dynamic-import"
+        }
+      ],
+      "exports": [],
+      "entryPoint": "src/guide.ts",
+      "cssBundle": "dist/guide.css",
+      "inputs": {
+        "src/guide.ts": {
+          "bytesInOutput": 200
+        }
+      },
+      "bytes": 348
+    },
+    "dist/trips.js": {
+      "imports": [
+        {
+          "path": "dist/parts/chunk-G55UNJE3.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "dist/parts/chunk-YYESNQOX.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "dist/parts/weather-WHLSOCAG.js",
+          "kind": "dynamic-import"
+        }
+      ],
+      "exports": [],
+      "entryPoint": "src/trips.ts",
+      "cssBundle": "dist/trips.css",
+      "inputs": {
+        "src/trips.ts": {
+          "bytesInOutput": 188
+        }
+      },
+      "bytes": 283
+    },
+    "dist/parts/chunk-G55UNJE3.js": {
+      "imports": [],
+      "exports": [],
+      "inputs": {
+        "src/theme.css": {
+          "bytesInOutput": 0
+        }
+      },
+      "bytes": 0
+    },
+    "dist/parts/plan-3VCD4LQ6.js": {
+      "imports": [
+        {
+          "path": "dist/parts/chunk-YYESNQOX.js",
+          "kind": "import-statement"
+        }
+      ],
+      "exports": [
+        "print"
+      ],
+      "entryPoint": "src/plan.ts",
+      "inputs": {
+        "src/plan.ts": {
+          "bytesInOutput": 2777
+        }
+      },
+      "bytes": 2851
+    },
+    "dist/parts/weather-WHLSOCAG.js": {
+      "imports": [
+        {
+          "path": "dist/parts/chunk-RTFC6U7S.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "dist/parts/chunk-YYESNQOX.js",
+          "kind": "import-statement"
+        }
+      ],
+      "exports": [
+        "show"
+      ],
+      "entryPoint": "src/weather.ts",
+      "inputs": {},
+      "bytes": 82
+    },
+    "dist/parts/chunk-RTFC6U7S.js": {
+      "imports": [
+        {
+          "path": "dist/parts/chunk-YYESNQOX.js",
+          "kind": "import-statement"
+        }
+      ],
+      "exports": [
+        "a"
+      ],
+      "inputs": {
+        "src/weather.ts": {
+          "bytesInOutput": 3544
+        }
+      },
+      "bytes": 3600
+    },
+    "dist/parts/wildlife-MVA673J5.js": {
+      "imports": [
+        {
+          "path": "dist/parts/chunk-YYESNQOX.js",
+          "kind": "import-statement"
+        }
+      ],
+      "exports": [
+        "list"
+      ],
+      "entryPoint": "src/wildlife.ts",
+      "inputs": {
+        "src/wildlife.ts": {
+          "bytesInOutput": 2418
+        }
+      },
+      "bytes": 2477
+    },
+    "dist/parts/chunk-YYESNQOX.js": {
+      "imports": [
+        {
+          "path": "dist/parts/plan-3VCD4LQ6.js",
+          "kind": "dynamic-import"
+        }
+      ],
+      "exports": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "inputs": {
+        "src/trails.ts": {
+          "bytesInOutput": 5406
+        },
+        "src/common.ts": {
+          "bytesInOutput": 269
+        }
+      },
+      "bytes": 5714
+    },
+    "dist/guide.css": {
+      "imports": [],
+      "inputs": {
+        "src/theme.css": {
+          "bytesInOutput": 174
+        }
+      },
+      "bytes": 175
+    },
+    "dist/trips.css": {
+      "imports": [],
+      "inputs": {
+        "src/theme.css": {
+          "bytesInOutput": 174
+        }
+      },
+      "bytes": 175
+    }
+  }
+}

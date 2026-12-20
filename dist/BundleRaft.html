@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:"
+    />
+    <title>BundleRaft · 构建体积对比</title>
+    <style>* {
+  box-sizing: border-box;
+}
+.metric strong.long {
+  font-size: clamp(15px, 1.65vw, 24px);
+  overflow-wrap: anywhere;
+}
+.metric {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.plotrow b {
+  overflow-wrap: anywhere;
+}
+td {
+  overflow-wrap: anywhere;
+}
+:root {
+  --ink: #142e29;
+  --sub: #667674;
+  --rule: #dde3dd;
+  --accent: #125b4b;
+  --bad: #ba492d;
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+}
+body {
+  margin: 0;
+  background: #f2f4ef;
+  color: var(--ink);
+  font:
+    14px/1.55 'Segoe UI',
+    'Microsoft YaHei',
+    system-ui,
+    sans-serif;
+}
+.wrap {
+  max-width: 1280px;
+  width: calc(100% - clamp(32px, 8vw, 120px));
+  margin: auto;
+}
+header {
+  background: #fff;
+  border-bottom: 1px solid var(--rule);
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+  background: white;
+  border: 1px solid #d6deda;
+  border-radius: 8px;
+  min-width: 0;
+}
+button,
+select {
+  cursor: pointer;
+  font-weight: 550;
+  padding: 8px 14px;
+  transition: background 0.15s;
+}
+button:hover:enabled,
+select:hover {
+  background: #edf5eb;
+}
+button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid #ed9824;
+  outline-offset: 2px;
+}
+button.quiet {
+  background: none;
+  border-color: transparent;
+}
+button.primary {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+button.primary:hover:enabled {
+  background: #103f36;
+}
+input {
+  padding: 7px 10px;
+}
+.navbar,
+.name,
+nav,
+.title,
+.bar-title,
+.tools,
+.tabs,
+.summary,
+footer,
+.legend-item,
+.budgetline,
+.legend-item,
+#legend,
+.plotrow,
+.title label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.navbar,
+.bar-title,
+.budgetline,
+.tools,
+.title,
+.summary,
+footer {
+  justify-content: space-between;
+}
+.navbar {
+  min-height: 72px;
+}
+.name {
+  font-size: 23px;
+  font-weight: 770;
+  letter-spacing: -0.85px;
+}
+.name small {
+  font: 12px var(--mono);
+  letter-spacing: 0;
+  color: var(--sub);
+  padding: 3px 6px;
+  background: #f2f5ef;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+}
+nav button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+nav svg {
+  width: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.title {
+  padding: 28px 0 20px;
+  align-items: flex-end;
+}
+.title label {
+  font-size: 13px;
+  color: var(--sub);
+}
+.title select {
+  padding-right: 22px;
+  color: var(--ink);
+  width: 224px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 29px;
+  line-height: 1.35;
+  letter-spacing: -0.5px;
+}
+h2 {
+  font-size: 17px;
+}
+#source {
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: #52716a;
+  margin-bottom: 5px;
+  font-weight: 580;
+}
+.top,
+.lower {
+  display: grid;
+  grid-template-columns: minmax(0, 2.17fr) minmax(319px, 1fr);
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.card,
+dialog {
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  min-width: 0;
+  box-shadow: 0 2px 3px #223d3310;
+}
+.graph {
+  background: #123e38;
+  position: relative;
+  padding: 27px 30px 20px;
+  color: #fff;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+.graph > * {
+  position: relative;
+}
+.graph .texture {
+  position: absolute;
+  right: -30px;
+  top: -84px;
+  width: 56%;
+  opacity: 0.17;
+  pointer-events: none;
+}
+#metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 15px;
+}
+.metric {
+  font-size: 13px;
+  color: #cde1d8;
+}
+.metric strong {
+  font-family: var(--mono);
+  display: block;
+  color: white;
+  font-weight: 600;
+  font-size: clamp(24px, 2.5vw, 38px);
+  letter-spacing: -1.5px;
+  line-height: 1.45;
+  margin: 1px 0;
+}
+.metric strong small {
+  font-size: 14px;
+  letter-spacing: 0;
+  color: #b8cec8;
+}
+.metric span {
+  font: 13px var(--mono);
+  color: #ffb38d;
+}
+.metric .down {
+  color: #d6ff80;
+}
+.metric em {
+  font-size: 12px;
+  font-style: normal;
+  margin-left: 10px;
+  color: #9ab8af;
+}
+#plot {
+  position: relative;
+  padding: 14px 0;
+  background-image: linear-gradient(to right, #cbeae51a 1px, transparent 1px);
+  background-size: calc((100% - 133px) / 5) 100%;
+  background-clip: content-box;
+  background-position: 55px 0;
+}
+.plotrow {
+  font-size: 12px;
+  gap: 12px;
+  color: #d8e8e0;
+}
+.plotrow + .plotrow {
+  margin-top: 14px;
+}
+.plotrow span {
+  width: 43px;
+}
+.plotrow b {
+  font: 13px var(--mono);
+  width: 66px;
+  text-align: right;
+}
+.bar {
+  height: 31px;
+  flex: 1;
+  display: flex;
+  gap: 0;
+  overflow: hidden;
+}
+.bar button {
+  border: 0;
+  padding: 0;
+  background: var(--color);
+  height: 100%;
+  border-radius: 0;
+  box-shadow: inset -1px 0 0 #143c33;
+}
+.bar button:first-child {
+  border-radius: 5px 0 0 5px;
+}
+.bar button:last-child {
+  border-radius: 0 5px 5px 0;
+}
+.bar button:hover:enabled {
+  background: var(--color);
+  filter: brightness(1.15);
+}
+.bar button:focus-visible {
+  outline-offset: -3px;
+}
+#legend {
+  flex-wrap: wrap;
+  gap: 9px 18px;
+}
+.legend-item {
+  background: none;
+  border: 0;
+  font-size: 12px;
+  gap: 7px;
+  color: #ecf6ef;
+  padding: 2px 0;
+}
+.legend-item:before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--color);
+}
+.legend-item:hover:enabled,
+.legend-item[aria-pressed='true'] {
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.dim {
+  opacity: 0.34;
+}
+#hint {
+  border-top: 1px solid #467069;
+  color: #c0d8ce;
+  font-size: 12px;
+  padding-top: 12px;
+  min-height: 29px;
+  overflow-wrap: anywhere;
+}
+.budget,
+aside {
+  padding: 21px 23px;
+}
+#status {
+  font-size: 12px;
+  font-weight: 600;
+  color: #146048;
+  background: #e8f5df;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+#status.fail {
+  color: #a1472a;
+  background: #ffecdf;
+}
+.limit {
+  margin: 14px 0;
+}
+.budgetline label {
+  font-size: 13px;
+  font-weight: 580;
+}
+.budgetline input {
+  width: 95px;
+  text-align: right;
+  font: 13px var(--mono);
+  padding: 4px 8px;
+}
+.track {
+  height: 6px;
+  border-radius: 4px;
+  background: #edf1ed;
+  margin-top: 7px;
+  overflow: hidden;
+}
+.track i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #45a881;
+}
+.limit small {
+  display: flex;
+  justify-content: space-between;
+  color: #6a7774;
+  margin-top: 4px;
+}
+.limit.fail .track i {
+  background: #e37246;
+}
+.limit.fail small {
+  color: var(--bad);
+}
+.footnote {
+  font-size: 12px;
+  color: var(--sub);
+  margin-top: 12px;
+}
+.tools {
+  padding: 20px 20px 14px;
+}
+.tabs {
+  background: #f2f4ef;
+  border-radius: 9px;
+  padding: 4px;
+  gap: 3px;
+}
+.tabs button {
+  padding: 6px 16px;
+  font-size: 13px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #657772;
+}
+.tabs button[aria-pressed='true'] {
+  background: white;
+  box-shadow: 0 1px 4px #0b382324;
+  color: var(--accent);
+}
+#search {
+  font-size: 13px;
+  width: 190px;
+}
+.summary {
+  padding: 0 23px 13px;
+  color: var(--sub);
+  font-size: 12px;
+}
+#cancel {
+  padding: 1px 4px;
+  border: 0;
+  color: var(--accent);
+}
+.tablewrap {
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+  text-align: right;
+  font: 13px var(--mono);
+}
+tr {
+  border-top: 1px solid #edf0eb;
+}
+th,
+td {
+  padding: 12px 14px;
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+  width: 40%;
+  padding-left: 23px;
+}
+th:last-child,
+td:last-child {
+  padding-right: 23px;
+}
+th {
+  font:
+    normal 12px 'Microsoft YaHei',
+    system-ui;
+  color: var(--sub);
+  background: #f8f9f6;
+  white-space: nowrap;
+}
+th button,
+td button {
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 1px;
+}
+th button[aria-pressed='true'] {
+  color: var(--accent);
+  font-weight: 700;
+}
+td button {
+  font-weight: 500;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+  text-align: left;
+}
+td button:hover:enabled {
+  text-decoration: underline;
+}
+tbody tr {
+  cursor: pointer;
+}
+tbody tr:hover,
+tbody tr.selected {
+  background: #eef6ed;
+}
+tbody tr.selected {
+  box-shadow: inset 3px 0 #368563;
+}
+.reduced {
+  color: #007553;
+}
+.increase {
+  color: var(--bad);
+}
+footer {
+  padding: 15px 20px;
+  border-top: 1px solid var(--rule);
+  color: var(--sub);
+  font-size: 12px;
+}
+footer button {
+  padding: 3px 12px;
+  margin-left: 6px;
+}
+aside {
+  overflow-wrap: anywhere;
+  align-self: start;
+}
+aside h3 {
+  font: 600 16px var(--mono);
+  margin: 14px 0;
+}
+.detail-caption {
+  font-weight: 600;
+  font-size: 13px;
+  margin: 15px 0 7px;
+}
+aside p {
+  color: var(--sub);
+  font-size: 13px;
+}
+.link {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  font: 12px/1.5 var(--mono);
+  color: #1b705f;
+  text-align: left;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  margin: 6px 0;
+}
+.subgroup {
+  border-top: 1px solid var(--rule);
+  margin-top: 16px;
+  max-height: 225px;
+  overflow: auto;
+}
+.subgroup small {
+  color: var(--sub);
+  font-size: 12px;
+}
+.method {
+  padding: 18px 22px;
+  color: var(--sub);
+  font-size: 13px;
+}
+.method p,
+#diagnostics {
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 600;
+}
+.signature {
+  font: 11px var(--mono);
+  letter-spacing: 1px;
+  margin: 24px auto 40px;
+  color: #70837c;
+}
+dialog {
+  color: var(--ink);
+  width: min(455px, 94vw);
+  padding: 23px;
+}
+dialog::backdrop {
+  background: #0c221e65;
+}
+dialog label,
+dialog input {
+  display: block;
+  width: 100%;
+  margin: 10px auto;
+}
+dialog p {
+  font-size: 13px;
+  color: var(--sub);
+  margin: 12px 0;
+}
+#error,
+#notice {
+  color: var(--bad);
+}
+#notice {
+  padding: 9px 14px;
+  background: #fff2df;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 15px;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 1100px) {
+  .wrap {
+    width: 95%;
+  }
+  .graph {
+    padding: 24px 20px;
+  }
+  .metric em {
+    display: block;
+    margin: 4px 0;
+  }
+  .top,
+  .lower {
+    gap: 12px;
+  }
+  .budget,
+  aside {
+    padding: 18px;
+  }
+  th,
+  td {
+    padding: 12px 8px;
+  }
+  td:first-child,
+  th:first-child {
+    width: 35%;
+  }
+  table {
+    font-size: 12px;
+  }
+}
+@media (max-width: 950px) {
+  .top,
+  .lower {
+    grid-template-columns: 100%;
+  }
+  .wrap {
+    width: 94%;
+  }
+  #limits {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .footnote {
+    margin-top: 0;
+  }
+  .metric em {
+    display: inline;
+    margin-left: 7px;
+  }
+  .name small {
+    display: none;
+  }
+  .graph {
+    gap: 18px;
+  }
+}
+@media (max-width: 700px) {
+  #limits {
+    display: block;
+  }
+  .title {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 19px 0 15px;
+  }
+  .title label {
+    justify-content: space-between;
+  }
+  .title select {
+    width: 70%;
+  }
+  .graph {
+    padding: 18px 15px;
+    gap: 14px;
+  }
+  .metric strong {
+    font-size: 21px;
+  }
+  .metric strong small {
+    font-size: 11px;
+  }
+  .metric span,
+  .metric {
+    font-size: 12px;
+  }
+  .metric em {
+    display: none;
+  }
+  .navbar {
+    padding: 13px 0;
+    flex-wrap: wrap;
+  }
+  .name {
+    font-size: 20px;
+  }
+  nav button {
+    font-size: 12px;
+    padding: 7px 10px;
+  }
+  nav {
+    gap: 4px;
+  }
+  .tools {
+    flex-wrap: wrap;
+    padding: 13px;
+  }
+  .summary {
+    padding: 0 13px 10px;
+  }
+  .tabs button {
+    padding: 5px 9px;
+  }
+  #search {
+    width: 38%;
+  }
+  table {
+    min-width: 560px;
+  }
+  .wrap {
+    width: calc(100% - 24px);
+  }
+  h1 {
+    font-size: 25px;
+  }
+  #metrics {
+    gap: 7px;
+  }
+  .bar {
+    height: 23px;
+  }
+  #plot {
+    padding: 8px 0;
+  }
+  .graph .texture {
+    width: 72%;
+  }
+  .budget {
+    padding: 16px;
+  }
+}
+@media (max-width: 440px) {
+  .name {
+    width: 100%;
+  }
+  nav {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .metric strong {
+    font-size: 19px;
+  }
+  .metric strong small {
+    display: none;
+  }
+  .title select {
+    max-width: 210px;
+  }
+  #legend {
+    gap: 7px 12px;
+  }
+}
+</style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap navbar">
+        <div class="name">
+          <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+            <rect width="40" height="40" rx="11" fill="#10473e" />
+            <path fill="#ccfa74" d="M8 11h17l-4 5H4zm7 7h20l-4 5H11zm-5 7h20l-4 5H6z" />
+          </svg>
+          BundleRaft <small>v0.1</small>
+        </div>
+        <nav>
+          <button class="quiet" id="reset">恢复示例</button>
+          <button id="export">
+            <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></svg>导出报告
+          </button>
+          <button class="primary" id="import">
+            <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></svg>导入构建
+          </button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="title">
+        <div>
+          <p id="source"></p>
+          <h1>构建体积对比</h1>
+        </div>
+        <label>入口范围<select id="entry" aria-label="入口范围"></select></label>
+      </section>
+      <div id="notice" role="status" hidden></div>
+      <section class="top">
+        <div class="card graph">
+          <svg class="texture" aria-hidden="true" viewBox="0 0 390 230" id="texture"></svg>
+          <div id="metrics"></div>
+          <div id="plot">
+            <div class="plotrow">
+              <span>基线 A</span>
+              <div id="barA" class="bar"></div>
+              <b id="totalA"></b>
+            </div>
+            <div class="plotrow">
+              <span>候选 B</span>
+              <div id="barB" class="bar"></div>
+              <b id="totalB"></b>
+            </div>
+          </div>
+          <div id="legend"></div>
+          <div id="hint">选择图例，按对应范围筛选下方明细。</div>
+        </div>
+        <div class="card budget">
+          <div class="bar-title">
+            <h2>体积预算</h2>
+            <span id="status" role="status"></span>
+          </div>
+          <div id="limits"></div>
+          <div class="footnote">上限单位为 B，留空关闭该项。等于上限时通过。</div>
+        </div>
+      </section>
+      <section class="lower">
+        <div class="card list">
+          <div class="tools">
+            <div class="tabs">
+              <button aria-pressed="true" id="modules">模块贡献</button
+              ><button aria-pressed="false" id="outputs">输出文件</button>
+            </div>
+            <input id="search" type="search" placeholder="搜索路径" aria-label="搜索路径" />
+          </div>
+          <div class="summary">
+            <span id="result"></span><button id="cancel" hidden>清除筛选 ×</button>
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>路径</th>
+                  <th>基线 A</th>
+                  <th>候选 B</th>
+                  <th><button id="sortDelta" title="按总变化绝对值排序">总变化 ↕</button></th>
+                  <th><button id="sortInitial" title="按静态变化绝对值排序">静态变化 ↕</button></th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <footer>
+            <span id="count"></span>
+            <div>
+              <button id="prev" aria-label="上一页">←</button
+              ><button id="next" aria-label="下一页">→</button>
+            </div>
+          </footer>
+        </div>
+        <aside class="card" id="detail"></aside>
+      </section>
+      <details class="card method">
+        <summary>统计口径与入口诊断</summary>
+        <p>
+          总量使用每个 output 的 bytes，含 CSS、资源和 source map。静态 JS 沿内部 import-statement
+          从选定入口出发，同一输出仅算一次。多个入口能静态到达的文件记为共享，动态部分只包含经
+          dynamic-import 可达且未被静态计入的 JS。
+        </p>
+        <p>
+          默认从有 entryPoint 且无内部动态导入指向的 JS
+          输出推断入口。选择具体源路径可将动态分包当作独立入口。若选择范围仅在一个版本中存在，静态预算标记为待核对。外部依赖、非
+          JS 导入和其他边类型不计入遍历。
+        </p>
+        <p>
+          输出按完整路径匹配，哈希变化时视为移除和新增。模块按 inputs 中的源路径汇总
+          bytesInOutput，未归因差额单列。所有体积使用构建原始字节，未计算压缩或实际网络请求。
+        </p>
+        <div id="diagnostics"></div>
+      </details>
+      <div class="signature">BUNDLERAFT　 /　 ESBUILD METAFILE　 ·　离线分析</div>
+    </main>
+    <dialog id="upload">
+      <div class="bar-title">
+        <h2>导入两份构建记录</h2>
+        <button class="quiet" id="close">关闭</button>
+      </div>
+      <p>
+        选择 esbuild 的 metafile JSON。每份最多 20 MB，路径和报告仅在本地处理。载入后可重新设置预算。
+      </p>
+      <label>基线 A<input type="file" accept=".json,application/json" id="left" /></label>
+      <label>候选 B<input type="file" accept=".json,application/json" id="right" /></label>
+      <p id="error" role="alert"></p>
+      <button class="primary" id="analyze">开始对比</button>
+    </dialog>
+    <script>"use strict";(()=>{var G={inputs:{"src/trails.ts":{bytes:6140,imports:[],format:"esm"},"src/plan.ts":{bytes:3302,imports:[{path:"src/common.ts",kind:"import-statement",original:"./common"}],format:"esm"},"src/common.ts":{bytes:421,imports:[{path:"src/trails.ts",kind:"import-statement",original:"./trails"},{path:"src/plan.ts",kind:"dynamic-import",original:"./plan"}],format:"esm"},"src/theme.css":{bytes:175,imports:[]},"src/weather.ts":{bytes:4192,imports:[{path:"src/common.ts",kind:"import-statement",original:"./common"}],format:"esm"},"src/wildlife.ts":{bytes:2770,imports:[{path:"src/common.ts",kind:"import-statement",original:"./common"}],format:"esm"},"src/guide.ts":{bytes:353,imports:[{path:"src/common.ts",kind:"import-statement",original:"./common"},{path:"src/trails.ts",kind:"import-statement",original:"./trails"},{path:"src/theme.css",kind:"import-statement",original:"./theme.css"},{path:"src/weather.ts",kind:"import-statement",original:"./weather"},{path:"src/wildlife.ts",kind:"dynamic-import",original:"./wildlife"}],format:"esm"},"src/trips.ts":{bytes:268,imports:[{path:"src/common.ts",kind:"import-statement",original:"./common"},{path:"src/theme.css",kind:"import-statement",original:"./theme.css"},{path:"src/weather.ts",kind:"dynamic-import",original:"./weather"}],format:"esm"}},outputs:{"dist/guide.js":{imports:[{path:"dist/parts/chunk-G55UNJE3.js",kind:"import-statement"},{path:"dist/parts/chunk-RTFC6U7S.js",kind:"import-statement"},{path:"dist/parts/chunk-YYESNQOX.js",kind:"import-statement"},{path:"dist/parts/wildlife-MVA673J5.js",kind:"dynamic-import"}],exports:[],entryPoint:"src/guide.ts",cssBundle:"dist/guide.css",inputs:{"src/guide.ts":{bytesInOutput:200}},bytes:348},"dist/trips.js":{imports:[{path:"dist/parts/chunk-G55UNJE3.js",kind:"import-statement"},{path:"dist/parts/chunk-YYESNQOX.js",kind:"import-statement"},{path:"dist/parts/weather-WHLSOCAG.js",kind:"dynamic-import"}],exports:[],entryPoint:"src/trips.ts",cssBundle:"dist/trips.css",inputs:{"src/trips.ts":{bytesInOutput:188}},bytes:283},"dist/parts/chunk-G55UNJE3.js":{imports:[],exports:[],inputs:{"src/theme.css":{bytesInOutput:0}},bytes:0},"dist/parts/plan-3VCD4LQ6.js":{imports:[{path:"dist/parts/chunk-YYESNQOX.js",kind:"import-statement"}],exports:["print"],entryPoint:"src/plan.ts",inputs:{"src/plan.ts":{bytesInOutput:2777}},bytes:2851},"dist/parts/weather-WHLSOCAG.js":{imports:[{path:"dist/parts/chunk-RTFC6U7S.js",kind:"import-statement"},{path:"dist/parts/chunk-YYESNQOX.js",kind:"import-statement"}],exports:["show"],entryPoint:"src/weather.ts",inputs:{},bytes:82},"dist/parts/chunk-RTFC6U7S.js":{imports:[{path:"dist/parts/chunk-YYESNQOX.js",kind:"import-statement"}],exports:["a"],inputs:{"src/weather.ts":{bytesInOutput:3544}},bytes:3600},"dist/parts/wildlife-MVA673J5.js":{imports:[{path:"dist/parts/chunk-YYESNQOX.js",kind:"import-statement"}],exports:["list"],entryPoint:"src/wildlife.ts",inputs:{"src/wildlife.ts":{bytesInOutput:2418}},bytes:2477},"dist/parts/chunk-YYESNQOX.js":{imports:[{path:"dist/parts/plan-3VCD4LQ6.js",kind:"dynamic-import"}],exports:["a","b","c","d","e"],inputs:{"src/trails.ts":{bytesInOutput:5406},"src/common.ts":{bytesInOutput:269}},bytes:5714},"dist/guide.css":{imports:[],inputs:{"src/theme.css":{bytesInOutput:174}},bytes:175},"dist/trips.css":{imports:[],inputs:{"src/theme.css":{bytesInOutput:174}},bytes:175}}};var $={inputs:{"src/trails.ts":{bytes:5456,imports:[],format:"esm"},"src/plan.ts":{bytes:2963,imports:[{path:"src/common.ts",kind:"import-statement",original:"./common"}],format:"esm"},"src/common.ts":{bytes:421,imports:[{path:"src/trails.ts",kind:"import-statement",original:"./trails"},{path:"src/plan.ts",kind:"dynamic-import",original:"./plan"}],format:"esm"},"src/theme.css":{bytes:175,imports:[]},"src/weather.ts":{bytes:3745,imports:[{path:"src/common.ts",kind:"import-statement",original:"./common"}],format:"esm"},"src/guide.ts":{bytes:308,imports:[{path:"src/common.ts",kind:"import-statement",original:"./common"},{path:"src/trails.ts",kind:"import-statement",original:"./trails"},{path:"src/theme.css",kind:"import-statement",original:"./theme.css"},{path:"src/weather.ts",kind:"dynamic-import",original:"./weather"}],format:"esm"},"src/trips.ts":{bytes:268,imports:[{path:"src/common.ts",kind:"import-statement",original:"./common"},{path:"src/theme.css",kind:"import-statement",original:"./theme.css"},{path:"src/weather.ts",kind:"dynamic-import",original:"./weather"}],format:"esm"}},outputs:{"dist/guide.js":{imports:[{path:"dist/parts/chunk-G55UNJE3.js",kind:"import-statement"},{path:"dist/parts/chunk-PJBDEBVQ.js",kind:"import-statement"},{path:"dist/parts/weather-C25VDVKV.js",kind:"dynamic-import"}],exports:[],entryPoint:"src/guide.ts",cssBundle:"dist/guide.css",inputs:{"src/guide.ts":{bytesInOutput:188}},bytes:290},"dist/trips.js":{imports:[{path:"dist/parts/chunk-G55UNJE3.js",kind:"import-statement"},{path:"dist/parts/chunk-PJBDEBVQ.js",kind:"import-statement"},{path:"dist/parts/weather-C25VDVKV.js",kind:"dynamic-import"}],exports:[],entryPoint:"src/trips.ts",cssBundle:"dist/trips.css",inputs:{"src/trips.ts":{bytesInOutput:188}},bytes:283},"dist/parts/chunk-G55UNJE3.js":{imports:[],exports:[],inputs:{"src/theme.css":{bytesInOutput:0}},bytes:0},"dist/parts/plan-D7FDFL7K.js":{imports:[{path:"dist/parts/chunk-PJBDEBVQ.js",kind:"import-statement"}],exports:["print"],entryPoint:"src/plan.ts",inputs:{"src/plan.ts":{bytesInOutput:2486}},bytes:2560},"dist/parts/weather-C25VDVKV.js":{imports:[{path:"dist/parts/chunk-PJBDEBVQ.js",kind:"import-statement"}],exports:["show"],entryPoint:"src/weather.ts",inputs:{"src/weather.ts":{bytesInOutput:3161}},bytes:3220},"dist/parts/chunk-PJBDEBVQ.js":{imports:[{path:"dist/parts/plan-D7FDFL7K.js",kind:"dynamic-import"}],exports:["a","b","c","d","e"],inputs:{"src/trails.ts":{bytesInOutput:4802},"src/common.ts":{bytesInOutput:269}},bytes:5110},"dist/guide.css":{imports:[],inputs:{"src/theme.css":{bytesInOutput:174}},bytes:175},"dist/trips.css":{imports:[],inputs:{"src/theme.css":{bytesInOutput:174}},bytes:175}}};var D=["own","shared","lazy","other","asset"],T=t=>/\.(?:js|mjs|cjs)$/i.test(t);function v(t){if(!t||typeof t!="object"||Array.isArray(t))throw Error("需要 metafile JSON 对象及 inputs、outputs 字段");return t}function M(t){if(typeof t!="number"||!Number.isSafeInteger(t)||t<0)throw Error("字节数必须为非负安全整数");return t}function I(t){if(typeof t!="string"||!t.trim())throw Error("路径与导入类型不能为空");return t}function Bt(t){let e=v(t);v(e.inputs);let r=new Map,n=0,s=0;for(let[i,p]of Object.entries(v(e.outputs))){let a=v(p);if(n=M(n+M(a.bytes)),!Array.isArray(a.imports))throw Error("缺少输出文件 imports 数组");let g=a.imports.map(x=>{let w=v(x);if(w.external!==void 0&&typeof w.external!="boolean")throw Error("external 必须为布尔值");return{path:I(w.path),kind:I(w.kind),external:w.external===!0}}),j=Object.entries(v(a.inputs)).map(([x,w])=>{let S=M(v(w).bytesInOutput);return s=M(s+S),{path:I(x),bytes:S}});r.set(i,{path:I(i),bytes:M(a.bytes),entry:a.entryPoint===void 0?void 0:I(a.entryPoint),inputs:j,imports:g})}if(!r.size)throw Error("outputs 中没有构建产物");return{files:r,bytes:n,attributed:s}}function et(){return{own:0,shared:0,lazy:0,other:0,asset:0,bytes:0,links:[]}}function nt(t,e){let{files:r,bytes:n,attributed:s}=Bt(t),i=new Set,p=new Set,a=new Map,g=[],j=0,x=0;for(let u of r.values()){if(!T(u.path))continue;u.entry&&p.add(u.entry);let b=[],y=[];for(let l of u.imports){if(l.external){j++;continue}if(l.kind!=="import-statement"&&l.kind!=="dynamic-import"){x++;continue}if(!r.has(l.path)){g.push({from:u.path,path:l.path});continue}if(!T(l.path)){x++;continue}l.kind==="dynamic-import"?(i.add(l.path),y.push(l.path)):b.push(l.path)}a.set(u.path,{sync:b,async:y})}let w=Array.from(r.values()).filter(u=>T(u.path)&&u.entry&&(e?u.entry===e:!i.has(u.path))).map(u=>u.path),S=new Map,H=w.map(u=>[u,u]);for(let u=0;u<H.length;u++){let[b,y]=H[u],l=S.get(b);if(l===null||l===y)continue;let O=l===void 0?y:null;S.set(b,O);for(let gt of a.get(b).sync)H.push([gt,O])}let J=new Set(w);for(let u of J){let{sync:b,async:y}=a.get(u);for(let l of b)J.add(l);for(let l of y)J.add(l)}let st=new Map,K=new Map,P={own:0,shared:0,lazy:0,other:0,asset:0};for(let u of r.values()){let b=T(u.path)?S.get(u.path)===null?"shared":S.has(u.path)?"own":J.has(u.path)?"lazy":"other":"asset",y=et();y.bytes=y[b]=u.bytes,y.imports=u.imports,P[b]+=u.bytes,st.set(u.path,y);for(let l of u.inputs){let O=K.get(l.path)??et();O.bytes+=l.bytes,O[b]+=l.bytes,O.links.push({path:u.path,bytes:l.bytes,scope:b}),K.set(l.path,O),y.links.push({...l,scope:b})}}return{stats:{bytes:n,initial:P.own+P.shared,parts:P,roots:w,missing:g,external:j,skipped:x,attributed:s,residual:n-s,files:r.size},outputs:st,modules:K,candidates:p}}function rt(t,e){return[...new Set([...t.keys(),...e.keys()])].map(n=>({path:n,a:t.get(n),b:e.get(n),delta:(e.get(n)?.bytes??0)-(t.get(n)?.bytes??0)})).sort((n,s)=>Math.abs(s.delta)-Math.abs(n.delta)||(n.path<s.path?-1:n.path>s.path?1:0))}function X(t,e,r={}){let n=r.entry===void 0?void 0:I(r.entry),s=nt(t,n),i=nt(e,n),p=[...new Set([...s.candidates,...i.candidates])].sort();if(n&&!p.includes(n))throw Error("所选入口在两个版本中均不存在");let a=!!(s.stats.roots.length&&i.stats.roots.length&&!s.stats.missing.length&&!i.stats.missing.length),g={total:i.stats.bytes,initial:i.stats.initial,growth:i.stats.initial-s.stats.initial};return{entry:n??null,entries:p,before:s.stats,after:i.stats,initialKnown:a,metrics:g,...q(g,a,r.budget),outputs:rt(s.outputs,i.outputs),modules:rt(s.modules,i.modules)}}function q(t,e,r={}){let n=["total","initial","growth"].flatMap(s=>{let i=r[s];if(i===void 0)return[];M(i);let p=t[s],a=s!=="total"&&!e?"unknown":p>i?"fail":"pass";return[{key:s,limit:i,value:p,state:a}]});return{checks:n,passed:n.every(s=>s.state==="pass")}}var o=t=>document.getElementById(t),f=t=>o(t),A=t=>o(t),tt=o("entry"),F=o("upload"),C={own:"独占静态",shared:"共享静态",lazy:"动态增量",other:"其他 JS",asset:"非 JS"},it={own:"#cefa79",shared:"#54cdb0",lazy:"#b3abff",other:"#93afbe",asset:"#ffb170"},U=["total","initial","growth"],ot={total:"总产物",initial:"静态 JS",growth:"静态增量"},m=t=>t.toLocaleString("en-US"),Q=t=>(t>0?"+":"")+m(t),at=t=>t?t.own+t.shared:0,W=t=>at(t.b)-at(t.a),jt=t=>Array.from(new Set(t));function c(t,e="",r=""){let n=document.createElement(t);return e&&(n.className=e),n.textContent=r,n}function V(t,e){o(t).setAttribute("aria-pressed",String(e))}var ct,ut,h,k="modules",d,L=!0,Y="",B=0,z=12;for(let t=0;t<22;t++){let e=document.createElementNS("http://www.w3.org/2000/svg","path");e.setAttribute("d",`M${20+t*8} -5 C ${120+t*8} 85, ${245-t*5} 15, ${264+t*6} 112 S ${362+t*6} 175,450 214`),e.setAttribute("stroke","#beebbe"),e.setAttribute("fill","none"),o("texture").append(e)}for(let t of U){let e=c("div","limit");e.id="box-"+t;let r=c("div","budgetline"),n=c("label","",ot[t]),s=c("input");n.htmlFor=s.id="cap-"+t,s.placeholder="不限",s.inputMode="numeric",s.autocomplete="off",s.setAttribute("aria-label",ot[t]+"预算，单位 B"),s.addEventListener("input",()=>{lt()&&(Object.assign(h,q(h.metrics,h.initialKnown,dt())),mt())}),r.append(n,s);let i=c("div","track"),p=c("i");p.id="fill-"+t,i.append(p);let a=c("small");a.id="note-"+t,e.append(r,i,a),o("limits").append(e)}function lt(){let t=U.some(e=>{let r=f("cap-"+e).value.trim();return r!==""&&(!/^\d+$/.test(r)||!Number.isSafeInteger(Number(r)))});return t&&(o("status").textContent="请填非负整数",o("status").className="fail"),A("export").disabled=t,!t}function dt(){let t={};for(let e of U){let r=f("cap-"+e).value.trim();r&&/^\d+$/.test(r)&&Number.isSafeInteger(Number(r))&&(t[e]=Number(r))}return t}function mt(){let t=h.checks.some(e=>e.state==="unknown");o("status").textContent=h.checks.length?h.checks.some(e=>e.state==="fail")?"超出预算":t?"待核对":"全部通过":"未设置",o("status").className=h.passed?"":"fail";for(let e of U){let r=h.metrics[e],n=h.checks.find(a=>a.key===e),s=(e==="growth"?Q(r):m(r))+" B",i=n?n.state==="unknown"?"入口或依赖缺失":n.state==="fail"?"超出 "+m(r-n.limit)+" B":"余量 "+m(n.limit-r)+" B":"未设置",p=!n||n.state==="unknown"||r<=0?0:n.limit===0?100:Math.min(100,r/n.limit*100);o("fill-"+e).style.width=p+"%",o("box-"+e).classList.toggle("fail",!!n&&n.state!=="pass"),o("note-"+e).replaceChildren(c("span","",s),c("span","",i))}lt()}function _(t,e,r){let n=c("div","metric",t),s=c("strong","",m(r));s.title=m(r)+" B",r>=1e6&&s.classList.add("long"),s.append(c("small",""," B"));let i=e?((r-e)/e*100).toFixed(1)+"%":r?"新增":"持平";return n.append(s,c("span",r<=e?"down":"",Q(r-e)+" B")),n.append(c("em","",i)),n}function ht(){let t=h.before,e=h.after;o("metrics").replaceChildren(_("总产物",t.bytes,e.bytes),_("静态 JS",t.initial,e.initial),_("动态增量",t.parts.lazy,e.parts.lazy));let r=Math.max(1,t.bytes,e.bytes);o("legend").replaceChildren();for(let[n,s]of[["A",t],["B",e]]){o("total"+n).textContent=m(s.bytes)+" B";let i=o("bar"+n);i.replaceChildren();for(let p of D){if(!s.parts[p])continue;let a=c("button");a.dataset.scope=p,a.style.width=s.parts[p]*100/r+"%",a.style.setProperty("--color",it[p]),a.title=n+" · "+C[p]+" · "+m(s.parts[p])+" B",a.setAttribute("aria-label",a.title),a.onclick=()=>Z(p),a.onmouseenter=a.onfocus=()=>N(p),a.onmouseleave=a.onblur=()=>N(d),i.append(a)}}for(let n of D){if(!t.parts[n]&&!e.parts[n])continue;let s=c("button","legend-item",C[n]);s.id="legend-"+n,s.dataset.scope=n,s.style.setProperty("--color",it[n]),s.onclick=()=>Z(n),s.onmouseenter=s.onfocus=()=>N(n),s.onmouseleave=s.onblur=()=>N(d),o("legend").append(s)}d&&!o("legend-"+d)&&(d=void 0),N(d),o("notice").hidden=h.initialKnown,o("notice").textContent="入口或内部依赖在某一版本中缺失。静态统计仅供排查，请展开底部诊断。",o("diagnostics").textContent=[t,e].map((n,s)=>[(s?"候选 B":"基线 A")+"　·　入口输出　"+(n.roots.join("、")||"无"),"外部边 "+n.external+" 条，跳过其他边 "+n.skipped+" 条，缺失目标 "+n.missing.length+" 条，未归因差额 "+m(n.residual)+" B。",...n.missing.slice(0,8).map(i=>i.from+" → "+i.path)].join(`
+`)).join(`
+
+`)}function N(t){let{before:e,after:r}=h,n=r.roots.length>=2?"候选 B 的 "+r.roots.length+" 个入口共用 "+m(r.parts.shared)+" B 静态 JS，已去重。":"候选 B 的静态范围已按输出路径去重。";o("hint").textContent=t?C[t]+"　"+m(e.parts[t])+" B → "+m(r.parts[t])+" B　("+Q(r.parts[t]-e.parts[t])+" B)　·　点击切换筛选":n+"选择色块查看相关明细。";for(let s of document.querySelectorAll("[data-scope]"))s.setAttribute("aria-pressed",String(s.dataset.scope===d)),s.classList.toggle("dim",!!t&&s.dataset.scope!==t)}function Z(t){d=t===d?void 0:t,f("search").value="",N(d),E()}function Et(t){Y=t,R()}function xt(t){k=k==="modules"?"outputs":"modules",f("search").value=t,d=void 0,Y=t,B=0,N(d),R()}function St(t){let e=o("detail");if(e.replaceChildren(c("h2","",k==="modules"?"贡献去向":"文件构成")),!t){e.append(c("p","","没有匹配路径。"));return}e.append(c("h3","",t.path));let r=n=>n?jt(n.links.map(s=>C[s.scope])).join("、")||D.filter(s=>n[s]).map(s=>C[s]).join("、")||"空文件":"无匹配";e.append(c("p","",r(t.a)+" → "+r(t.b)));for(let[n,s]of[["基线 A",t.a],["候选 B",t.b]]){let i=c("div","subgroup");if(i.append(c("div","detail-caption",n+"　"+(s?m(s.bytes)+" B":"无匹配"))),s){for(let p of[...s.links].sort((a,g)=>g.bytes-a.bytes)){let a=c("button","link",p.path);a.onclick=()=>xt(p.path),i.append(a,c("small","",C[p.scope]+" · "+m(p.bytes)+" B"))}if(k==="outputs"){i.append(c("p","","未归因差额 "+m(s.bytes-s.links.reduce((p,a)=>p+a.bytes,0))+" B"));for(let p of s.imports??[])i.append(c("p","",p.kind+(p.external?"（外部）":"")+" → "+p.path))}}e.append(i)}e.append(c("div","footnote",k==="modules"?"点击文件名追踪该产物的所有输入。":"点击模块名查看跨产物的贡献。"))}function R(){let t=f("search").value.toLowerCase(),e=h[k].filter(s=>s.path.toLowerCase().includes(t)&&(!d||s.a?.[d]||s.b?.[d]));L&&e.sort((s,i)=>Math.abs(W(i))-Math.abs(W(s))),t&&e.sort((s,i)=>+(i.path===f("search").value)-+(s.path===f("search").value));let r=e.slice(B*z,(B+1)*z),n=r.find(s=>s.path===Y)??r[0];o("rows").replaceChildren();for(let s of r){let i=c("tr",s===n?"selected":"");i.onclick=()=>Et(s.path);let p=c("td"),a=c("button","",s.path);a.title=s.path,p.append(a);let g=j=>c("td",j>0?"increase":j<0?"reduced":"",Q(j));i.append(p,c("td","",s.a?m(s.a.bytes):"—"),c("td","",s.b?m(s.b.bytes):"—"),g(s.delta),g(W(s))),o("rows").append(i)}St(n),o("result").textContent=(d?C[d]+" · 相关路径全量统计":"单位 B")+"　/　"+(k==="modules"?"候选未归因差额 "+m(h.after.residual)+" B":"精确路径匹配，— 表示缺失"),o("cancel").hidden=!d&&!t,o("count").textContent="共 "+e.length+" 条　·　第 "+(B+1)+" / "+Math.max(1,Math.ceil(e.length/z))+" 页",A("prev").disabled=B===0,A("next").disabled=(B+1)*z>=e.length,V("sortInitial",L),V("sortDelta",!L),V("modules",k==="modules"),V("outputs",k==="outputs")}function E(){B=0,Y="",R()}function ft(){h=X(ct,ut,{entry:tt.value||void 0,budget:dt()}),mt()}function bt(t,e,r=!1){let n=X(t,e);ct=t,ut=e,tt.replaceChildren(new Option("全部推断入口",""),...n.entries.map(s=>new Option(s,s))),o("source").textContent=r?"示例　/　远足图鉴　·　ESBUILD 0.28.2":"本地构建　/　ESBUILD METAFILE";for(let[s,i]of U.entries())f("cap-"+i).value=r?["18000","10500","1024"][s]:"";f("search").value="",k="modules",L=!0,d=void 0,ft(),ht(),E()}function yt(){bt($,G,!0)}tt.onchange=()=>{d=void 0,f("search").value="",ft(),ht(),E()};o("modules").onclick=()=>{k="modules",f("search").value="",E()};o("outputs").onclick=()=>{k="outputs",f("search").value="",E()};o("sortDelta").onclick=()=>{L=!1,E()};o("sortInitial").onclick=()=>{L=!0,E()};f("search").oninput=E;o("cancel").onclick=()=>Z();o("prev").onclick=()=>{B--,R()};o("next").onclick=()=>{B++,R()};o("reset").onclick=yt;o("export").onclick=()=>{let t=URL.createObjectURL(new Blob([JSON.stringify(h,null,2)],{type:"application/json"})),e=c("a");e.download="bundleraft-report.json",e.href=t,e.click(),setTimeout(()=>URL.revokeObjectURL(t),2e3)};o("import").onclick=()=>{f("left").value=f("right").value="",o("error").textContent="",F.showModal()};o("close").onclick=()=>F.close();async function pt(t){let e=f(t).files?.[0];if(!e)throw Error("请选择两份 JSON");if(e.size>2e7)throw Error("单个 JSON 上限为 20 MB");try{return JSON.parse(await e.text())}catch{throw Error("无法解析 "+(t==="left"?"基线 A":"候选 B")+"，请检查 JSON 格式")}}o("analyze").onclick=async()=>{A("analyze").disabled=!0;try{let t=await pt("left"),e=await pt("right");if(!F.open)return;bt(t,e),F.close()}catch(t){o("error").textContent=t.message}finally{A("analyze").disabled=!1}};yt();})();
+</script>
+  </body>
+</html>

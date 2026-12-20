@@ -1,0 +1,238 @@
+{
+  "inputs": {
+    "src/trails.ts": {
+      "bytes": 5456,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/plan.ts": {
+      "bytes": 2963,
+      "imports": [
+        {
+          "path": "src/common.ts",
+          "kind": "import-statement",
+          "original": "./common"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/common.ts": {
+      "bytes": 421,
+      "imports": [
+        {
+          "path": "src/trails.ts",
+          "kind": "import-statement",
+          "original": "./trails"
+        },
+        {
+          "path": "src/plan.ts",
+          "kind": "dynamic-import",
+          "original": "./plan"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/theme.css": {
+      "bytes": 175,
+      "imports": []
+    },
+    "src/weather.ts": {
+      "bytes": 3745,
+      "imports": [
+        {
+          "path": "src/common.ts",
+          "kind": "import-statement",
+          "original": "./common"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/guide.ts": {
+      "bytes": 308,
+      "imports": [
+        {
+          "path": "src/common.ts",
+          "kind": "import-statement",
+          "original": "./common"
+        },
+        {
+          "path": "src/trails.ts",
+          "kind": "import-statement",
+          "original": "./trails"
+        },
+        {
+          "path": "src/theme.css",
+          "kind": "import-statement",
+          "original": "./theme.css"
+        },
+        {
+          "path": "src/weather.ts",
+          "kind": "dynamic-import",
+          "original": "./weather"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/trips.ts": {
+      "bytes": 268,
+      "imports": [
+        {
+          "path": "src/common.ts",
+          "kind": "import-statement",
+          "original": "./common"
+        },
+        {
+          "path": "src/theme.css",
+          "kind": "import-statement",
+          "original": "./theme.css"
+        },
+        {
+          "path": "src/weather.ts",
+          "kind": "dynamic-import",
+          "original": "./weather"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "dist/guide.js": {
+      "imports": [
+        {
+          "path": "dist/parts/chunk-G55UNJE3.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "dist/parts/chunk-PJBDEBVQ.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "dist/parts/weather-C25VDVKV.js",
+          "kind": "dynamic-import"
+        }
+      ],
+      "exports": [],
+      "entryPoint": "src/guide.ts",
+      "cssBundle": "dist/guide.css",
+      "inputs": {
+        "src/guide.ts": {
+          "bytesInOutput": 188
+        }
+      },
+      "bytes": 290
+    },
+    "dist/trips.js": {
+      "imports": [
+        {
+          "path": "dist/parts/chunk-G55UNJE3.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "dist/parts/chunk-PJBDEBVQ.js",
+          "kind": "import-statement"
+        },
+        {
+          "path": "dist/parts/weather-C25VDVKV.js",
+          "kind": "dynamic-import"
+        }
+      ],
+      "exports": [],
+      "entryPoint": "src/trips.ts",
+      "cssBundle": "dist/trips.css",
+      "inputs": {
+        "src/trips.ts": {
+          "bytesInOutput": 188
+        }
+      },
+      "bytes": 283
+    },
+    "dist/parts/chunk-G55UNJE3.js": {
+      "imports": [],
+      "exports": [],
+      "inputs": {
+        "src/theme.css": {
+          "bytesInOutput": 0
+        }
+      },
+      "bytes": 0
+    },
+    "dist/parts/plan-D7FDFL7K.js": {
+      "imports": [
+        {
+          "path": "dist/parts/chunk-PJBDEBVQ.js",
+          "kind": "import-statement"
+        }
+      ],
+      "exports": [
+        "print"
+      ],
+      "entryPoint": "src/plan.ts",
+      "inputs": {
+        "src/plan.ts": {
+          "bytesInOutput": 2486
+        }
+      },
+      "bytes": 2560
+    },
+    "dist/parts/weather-C25VDVKV.js": {
+      "imports": [
+        {
+          "path": "dist/parts/chunk-PJBDEBVQ.js",
+          "kind": "import-statement"
+        }
+      ],
+      "exports": [
+        "show"
+      ],
+      "entryPoint": "src/weather.ts",
+      "inputs": {
+        "src/weather.ts": {
+          "bytesInOutput": 3161
+        }
+      },
+      "bytes": 3220
+    },
+    "dist/parts/chunk-PJBDEBVQ.js": {
+      "imports": [
+        {
+          "path": "dist/parts/plan-D7FDFL7K.js",
+          "kind": "dynamic-import"
+        }
+      ],
+      "exports": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "inputs": {
+        "src/trails.ts": {
+          "bytesInOutput": 4802
+        },
+        "src/common.ts": {
+          "bytesInOutput": 269
+        }
+      },
+      "bytes": 5110
+    },
+    "dist/guide.css": {
+      "imports": [],
+      "inputs": {
+        "src/theme.css": {
+          "bytesInOutput": 174
+        }
+      },
+      "bytes": 175
+    },
+    "dist/trips.css": {
+      "imports": [],
+      "inputs": {
+        "src/theme.css": {
+          "bytesInOutput": 174
+        }
+      },
+      "bytes": 175
+    }
+  }
+}
